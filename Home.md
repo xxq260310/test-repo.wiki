@@ -1,9 +1,10 @@
- const docElemHeight = document.documentElement.clientHeight;
+const docElemHeight = document.documentElement.clientHeight;
     /* eslint-disable */
     const containerElem = ReactDOM.findDOMNode(document.getElementById('container'));
     const leftSectionElem = ReactDOM.findDOMNode(document.getElementById('leftSection'));
     const rightSectionElem = ReactDOM.findDOMNode(document.getElementById('rightSection'));
     const nullElem = ReactDOM.findDOMNode(document.getElementById('empty'));
+    const workspaceElem = ReactDOM.findDOMNode(document.getElementById('workspace-content'));
     /* eslint-enable */
 
     let topDistance = 0;
@@ -13,14 +14,20 @@
 
     if (leftSectionElem && rightSectionElem) {
       topDistance = leftSectionElem.getBoundingClientRect().top;
-      const sectionHeight = docElemHeight - topDistance - bottomDistance - (2 * padding) - boxPadding;
+      const sectionHeight = docElemHeight - topDistance -
+        bottomDistance - padding - boxPadding;
       leftSectionElem.style.height = `${sectionHeight}px`;
       rightSectionElem.style.height = `${sectionHeight}px`;
     }
 
     if (containerElem) {
       containerElem.style.overflow = 'auto';
-      containerElem.style.height = `${docElemHeight - bottomDistance - padding}px`;
+      if (workspaceElem) {
+        // FSP内嵌里面
+        containerElem.style.height = `${docElemHeight - bottomDistance - padding - top}px`;
+      } else {
+        containerElem.style.height = `${docElemHeight - bottomDistance - padding}px`;
+      }
     }
 
     if (nullElem) {
