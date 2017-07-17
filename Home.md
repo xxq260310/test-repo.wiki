@@ -1,65 +1,37 @@
-    /* eslint-disable */
-    const UTBContentElem = ReactDOM.findDOMNode(document.getElementById('UTBContent'));
-    if (UTBContentElem) {
-      UTBContentElem.style.marginRight = '0px';
+/**
+ * 解决ios机器下，键盘弹起来的时候，滑动页面，页面会触发滚动现象
+ */
+import React, { PureComponent } from 'react';
+import { autobind } from 'core-decorators';
+
+export default (options = {}) => (ComposedComponent) => {
+  const { container = 'body' } = options;
+  const bodyElem = document.querySelector(container);
+  class HOCComponent extends PureComponent {
+    componentDidMount() {
+      // 阻止冒泡和默认事件，不然手指放在input上，然后往上滑动
+      // 依旧可以滑动，因为冒泡了，导致input所在的父容器失去控制，
+      // 随着touchmove往上移动
+      bodyElem.addEventListener('touchmove', this.preventDefaultAction, false);
     }
 
-    const docElemHeight = document.documentElement.clientHeight;
-    const paginationElem = document.querySelector('.ant-pagination');
-    const tableElem = ReactDOM.findDOMNode(document.querySelector('.ant-table'));
-    const containerElem = ReactDOM.findDOMNode(document.getElementById('container'));
-    const leftSectionElem = ReactDOM.findDOMNode(document.getElementById('leftSection'));
-    const rightSectionElem = ReactDOM.findDOMNode(document.getElementById('rightSection'));
-    const nullElem = ReactDOM.findDOMNode(document.getElementById('empty'));
-    const workspaceElem = ReactDOM.findDOMNode(document.getElementById('workspace-content'));
-    const innerElem = ReactDOM.findDOMNode(document.querySelector('.inner'));
-    const resizerElem = ReactDOM.findDOMNode(document.querySelector('.Resizer'));
-    /* eslint-enable */
-
-    let topDistance = 0;
-    const padding = 10;
-    const boxPadding = 12;
-    const bottomDistance = 48;
-    let paginationElemHeight = 0;
-
-    if (paginationElem) {
-      const computedStyle = window.getComputedStyle(paginationElem, null);
-      paginationElemHeight = parseFloat(computedStyle.getPropertyValue('height'), 10) +
-        parseFloat(computedStyle.paddingTop) +
-        parseFloat(computedStyle.paddingBottom) +
-        parseFloat(computedStyle.marginTop) +
-        parseFloat(computedStyle.marginBottom);
+    componentWillUnmount() {
+      bodyElem.removeEventListener('touchmove', this.preventDefaultAction, false);
     }
 
-    if (leftSectionElem && rightSectionElem) {
-      topDistance = leftSectionElem.getBoundingClientRect().top;
-      const sectionHeight = docElemHeight - topDistance -
-        bottomDistance - padding;
-      leftSectionElem.style.height = `${sectionHeight - boxPadding}px`;
-      rightSectionElem.style.height = `${sectionHeight}px`;
-      if (tableElem) {
-        tableElem.style.height = `${sectionHeight - boxPadding - paginationElemHeight}px`;
-        tableElem.style.overflow = 'auto';
-      }
-      if (innerElem) {
-        innerElem.style.overflow = 'auto';
-      }
-      if (resizerElem) {
-        resizerElem.style.height = `${sectionHeight}px`;
-      }
+    @autobind
+    preventDefaultAction(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
     }
 
-    if (containerElem) {
-      containerElem.style.overflow = 'auto';
-      if (workspaceElem) {
-        // FSP内嵌里面
-        containerElem.style.height = `${docElemHeight - bottomDistance - padding - top}px`;
-      } else {
-        containerElem.style.height = `${docElemHeight - bottomDistance - padding}px`;
-      }
+    render() {
+      return (
+        <ComposedComponent {...this.props} />
+      );
     }
+  }
 
-    if (nullElem) {
-      const top = nullElem.getBoundingClientRect().top;
-      nullElem.style.height = `${docElemHeight - top - bottomDistance - (2 * padding)}px`;
-    }
+  return HOCComponent;
+};
